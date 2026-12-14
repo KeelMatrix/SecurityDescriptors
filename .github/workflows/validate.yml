@@ -25,6 +25,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
         with:
           dotnet-version: |
@@ -39,4 +40,9 @@ jobs:
           $expected = if ($IsMacOS) { 'Arm64' } else { 'X64' }
           if ($architecture -ne $expected) { throw "Expected $expected, got $architecture." }
           $preBrand = $env:GITHUB_EVENT_NAME -eq 'workflow_dispatch' -and $env:PRE_BRAND -eq 'true'
+          if ($env:GITHUB_EVENT_NAME -eq 'push') {
+            $iconHistory = git log --full-history -1 --format=%H HEAD -- icon.png
+            if ($LASTEXITCODE -ne 0) { throw 'Could not check the history of icon.png.' }
+            $preBrand = -not $iconHistory
+          }
           ./build/validate.ps1 -PreBrand:$preBrand

@@ -43,7 +43,7 @@ try {
                 "-p:TestAsset=$asset", '--blame-hang-timeout', '2m',
                 '--environment', "SECURITY_DESCRIPTORS_EXPECT_ASSET=$asset",
                 '--environment', "SECURITY_DESCRIPTORS_EXPECT_RUNTIME=$hostVersion",
-                '--logger', 'console;verbosity=normal')
+                '--logger', 'console;verbosity=normal', '--', 'RunConfiguration.TreatNoTestsAsError=true')
         }
     }
 

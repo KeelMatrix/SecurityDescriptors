@@ -13,10 +13,10 @@ Keep the contract and tests aligned with [the supported format and limits](READM
 Set `KEELMATRIX_NO_TELEMETRY=1` and `DOTNET_CLI_TELEMETRY_OPTOUT=1` before running development commands. For a focused parser check, run `dotnet test --filter FullyQualifiedName~ReaderTests`.
 
 - Before the root `icon.png` is available, run `pwsh -NoProfile -File build/validate.ps1 -PreBrand`. The validated archives go to `artifacts/pre-brand`.
-- With the root icon in place, run `pwsh -NoProfile -File build/validate.ps1`. The validated archives go to `artifacts/packages`. Ordinary pack requires the icon.
+- With the root icon in place, run `pwsh -NoProfile -File build/validate.ps1`. The validated archives go to `artifacts/packages`. Ordinary pack requires the icon. The validator fails if a runtime and library asset combination runs no tests.
 - Before repeating either mode, move its previous output directory or remove it after saving any archives you need. The validator requires a fresh output directory. The clean consumer uses a disposable directory and a separate package cache. To use a different writable temporary root, set `TMPDIR` before running validation.
 
-GitHub Actions runs branded validation on every push to `main`, including icon and release-finalization commits. For a hosted check before the root icon is available, run **Validate package** manually with `pre_brand` enabled. Manual runs use branded validation by default.
+GitHub Actions validates every push to `main`. It uses pre-brand validation until the root `icon.png` first enters the branch history. From that commit onward, pushes require branded validation, including commits that remove the icon. Manual **Validate package** runs use branded validation by default. Enable `pre_brand` for a manual run before the root icon is available.
 
 For release preparation, validate the finalized changelog and READMEs locally with `python build/contract.py --tag v0.1.0`. A tag is unnecessary for this check. The separate release workflow starts only on version tag pushes (`v*`), runs the same contract check and validates the actual packed README before publication.
 
