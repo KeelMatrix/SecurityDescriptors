@@ -1,5 +1,7 @@
 name: Validate package
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       pre_brand:
@@ -36,4 +38,5 @@ jobs:
           $architecture = [Runtime.InteropServices.RuntimeInformation]::OSArchitecture
           $expected = if ($IsMacOS) { 'Arm64' } else { 'X64' }
           if ($architecture -ne $expected) { throw "Expected $expected, got $architecture." }
-          ./build/validate.ps1 -PreBrand:($env:PRE_BRAND -eq 'true')
+          $preBrand = $env:GITHUB_EVENT_NAME -eq 'workflow_dispatch' -and $env:PRE_BRAND -eq 'true'
+          ./build/validate.ps1 -PreBrand:$preBrand
