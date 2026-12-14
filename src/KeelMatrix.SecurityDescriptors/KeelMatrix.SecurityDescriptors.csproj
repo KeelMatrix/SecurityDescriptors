@@ -27,7 +27,8 @@
     <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all" />
     <InternalsVisibleTo Include="KeelMatrix.SecurityDescriptors.Tests" />
     <None Include="../../icon.png" Pack="true" PackagePath="/" Condition="'$(PreBrand)' != 'true'" />
-    <None Update="README.md" Pack="true" PackagePath="/" />
+    <None Remove="README.md" />
+    <None Include="README.md" Pack="true" PackagePath="/" />
     <None Include="../../LICENSE;../../THIRD-PARTY-NOTICES.md;../../PRIVACY.md;../../SECURITY.md" Pack="true" PackagePath="/" />
   </ItemGroup>
   <Target Name="VerifyPackageBrand" BeforeTargets="GenerateNuspec">

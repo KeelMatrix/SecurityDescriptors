@@ -147,13 +147,18 @@ def verify_package(archive, props, version, commit, pre_brand, *, symbols=False)
     require(set(entries) == files | infra, f"Unexpected archive entries: {sorted(set(entries) ^ (files | infra))}")
 
     nuspec = read_nuspec(archive)
-    for name, expected in {"id": PACKAGE, "version": version, "authors": props["Authors"],
+    for name, expected in {"id": PACKAGE, "version": version,
                            "description": props["Description"], "projectUrl": URL}.items():
         require(nuspec.findtext(name) == expected, f"Nuspec {name} disagrees with evaluated metadata")
-    require(nuspec.findtext("license") == "MIT" and nuspec.find("license").get("type") == "expression",
-            "Expected MIT license expression")
-    require(nuspec.findtext("readme") == "README.md", "Nuspec README path disagrees")
-    require(nuspec.findtext("icon") == (None if pre_brand else "icon.png"), "Nuspec icon path disagrees")
+    if symbols:
+        kinds = [node.get("name") for node in nuspec.findall("./packageTypes/packageType")]
+        require(kinds == ["SymbolsPackage"], "Expected a NuGet symbol package")
+    else:
+        require(nuspec.findtext("authors") == props["Authors"], "Nuspec authors disagree with the project")
+        require(nuspec.findtext("license") == "MIT" and nuspec.find("license").get("type") == "expression",
+                "Expected MIT license expression")
+        require(nuspec.findtext("readme") == "README.md", "Nuspec README path disagrees")
+        require(nuspec.findtext("icon") == (None if pre_brand else "icon.png"), "Nuspec icon path disagrees")
     require(re.split(r"[;\s]+", nuspec.findtext("tags")) == re.split(r"[;\s]+", props["PackageTags"]),
             "Nuspec tags disagree with evaluated project")
     repository = nuspec.find("repository").attrib

@@ -1,1 +1,66 @@
 #nullable enable
+KeelMatrix.SecurityDescriptors.AceRecord
+KeelMatrix.SecurityDescriptors.AceRecord.AccessMask.get -> uint?
+KeelMatrix.SecurityDescriptors.AceRecord.CopyBody() -> byte[]!
+KeelMatrix.SecurityDescriptors.AceRecord.Flags.get -> byte
+KeelMatrix.SecurityDescriptors.AceRecord.InheritedObjectType.get -> System.Guid?
+KeelMatrix.SecurityDescriptors.AceRecord.IsOpaque.get -> bool
+KeelMatrix.SecurityDescriptors.AceRecord.ObjectFlags.get -> uint?
+KeelMatrix.SecurityDescriptors.AceRecord.ObjectType.get -> System.Guid?
+KeelMatrix.SecurityDescriptors.AceRecord.Size.get -> ushort
+KeelMatrix.SecurityDescriptors.AceRecord.Trustee.get -> KeelMatrix.SecurityDescriptors.SidRecord?
+KeelMatrix.SecurityDescriptors.AceRecord.Type.get -> byte
+KeelMatrix.SecurityDescriptors.AclPresence
+KeelMatrix.SecurityDescriptors.AclPresence.Absent = 0 -> KeelMatrix.SecurityDescriptors.AclPresence
+KeelMatrix.SecurityDescriptors.AclPresence.Null = 1 -> KeelMatrix.SecurityDescriptors.AclPresence
+KeelMatrix.SecurityDescriptors.AclPresence.Present = 2 -> KeelMatrix.SecurityDescriptors.AclPresence
+KeelMatrix.SecurityDescriptors.AclRecord
+KeelMatrix.SecurityDescriptors.AclRecord.DeclaredSize.get -> ushort?
+KeelMatrix.SecurityDescriptors.AclRecord.Entries.get -> System.Collections.Generic.IReadOnlyList<KeelMatrix.SecurityDescriptors.AceRecord!>!
+KeelMatrix.SecurityDescriptors.AclRecord.Presence.get -> KeelMatrix.SecurityDescriptors.AclPresence
+KeelMatrix.SecurityDescriptors.AclRecord.Revision.get -> byte?
+KeelMatrix.SecurityDescriptors.SecurityDescriptorReadError
+KeelMatrix.SecurityDescriptors.SecurityDescriptorReadError.AceIndex.get -> int?
+KeelMatrix.SecurityDescriptors.SecurityDescriptorReadError.ByteOffset.get -> int
+KeelMatrix.SecurityDescriptors.SecurityDescriptorReadError.Code.get -> KeelMatrix.SecurityDescriptors.SecurityDescriptorReadErrorCode
+KeelMatrix.SecurityDescriptors.SecurityDescriptorReadErrorCode
+KeelMatrix.SecurityDescriptors.SecurityDescriptorReadErrorCode.AceLimitExceeded = 9 -> KeelMatrix.SecurityDescriptors.SecurityDescriptorReadErrorCode
+KeelMatrix.SecurityDescriptors.SecurityDescriptorReadErrorCode.ComponentOffsetOutOfRange = 6 -> KeelMatrix.SecurityDescriptors.SecurityDescriptorReadErrorCode
+KeelMatrix.SecurityDescriptors.SecurityDescriptorReadErrorCode.HeaderTruncated = 2 -> KeelMatrix.SecurityDescriptors.SecurityDescriptorReadErrorCode
+KeelMatrix.SecurityDescriptors.SecurityDescriptorReadErrorCode.InvalidAceSize = 10 -> KeelMatrix.SecurityDescriptors.SecurityDescriptorReadErrorCode
+KeelMatrix.SecurityDescriptors.SecurityDescriptorReadErrorCode.InvalidAclSize = 8 -> KeelMatrix.SecurityDescriptors.SecurityDescriptorReadErrorCode
+KeelMatrix.SecurityDescriptors.SecurityDescriptorReadErrorCode.InvalidControlOffset = 5 -> KeelMatrix.SecurityDescriptors.SecurityDescriptorReadErrorCode
+KeelMatrix.SecurityDescriptors.SecurityDescriptorReadErrorCode.InvalidObjectAce = 15 -> KeelMatrix.SecurityDescriptors.SecurityDescriptorReadErrorCode
+KeelMatrix.SecurityDescriptors.SecurityDescriptorReadErrorCode.NotSelfRelative = 4 -> KeelMatrix.SecurityDescriptors.SecurityDescriptorReadErrorCode
+KeelMatrix.SecurityDescriptors.SecurityDescriptorReadErrorCode.SidLimitExceeded = 14 -> KeelMatrix.SecurityDescriptors.SecurityDescriptorReadErrorCode
+KeelMatrix.SecurityDescriptors.SecurityDescriptorReadErrorCode.TooLarge = 1 -> KeelMatrix.SecurityDescriptors.SecurityDescriptorReadErrorCode
+KeelMatrix.SecurityDescriptors.SecurityDescriptorReadErrorCode.TruncatedAce = 11 -> KeelMatrix.SecurityDescriptors.SecurityDescriptorReadErrorCode
+KeelMatrix.SecurityDescriptors.SecurityDescriptorReadErrorCode.TruncatedSid = 12 -> KeelMatrix.SecurityDescriptors.SecurityDescriptorReadErrorCode
+KeelMatrix.SecurityDescriptors.SecurityDescriptorReadErrorCode.UnsupportedAclRevision = 7 -> KeelMatrix.SecurityDescriptors.SecurityDescriptorReadErrorCode
+KeelMatrix.SecurityDescriptors.SecurityDescriptorReadErrorCode.UnsupportedRevision = 3 -> KeelMatrix.SecurityDescriptors.SecurityDescriptorReadErrorCode
+KeelMatrix.SecurityDescriptors.SecurityDescriptorReadErrorCode.UnsupportedSidRevision = 13 -> KeelMatrix.SecurityDescriptors.SecurityDescriptorReadErrorCode
+KeelMatrix.SecurityDescriptors.SecurityDescriptorReadOptions
+KeelMatrix.SecurityDescriptors.SecurityDescriptorReadOptions.MaximumAceCount.get -> int
+KeelMatrix.SecurityDescriptors.SecurityDescriptorReadOptions.MaximumDescriptorBytes.get -> int
+KeelMatrix.SecurityDescriptors.SecurityDescriptorReadOptions.SecurityDescriptorReadOptions(int maximumDescriptorBytes = 1048576, int maximumAceCount = 4096) -> void
+KeelMatrix.SecurityDescriptors.SecurityDescriptorReadResult
+KeelMatrix.SecurityDescriptors.SecurityDescriptorReadResult.Error.get -> KeelMatrix.SecurityDescriptors.SecurityDescriptorReadError?
+KeelMatrix.SecurityDescriptors.SecurityDescriptorReadResult.IsSuccess.get -> bool
+KeelMatrix.SecurityDescriptors.SecurityDescriptorReadResult.Value.get -> KeelMatrix.SecurityDescriptors.SecurityDescriptorRecord!
+KeelMatrix.SecurityDescriptors.SecurityDescriptorReader
+KeelMatrix.SecurityDescriptors.SecurityDescriptorRecord
+KeelMatrix.SecurityDescriptors.SecurityDescriptorRecord.Dacl.get -> KeelMatrix.SecurityDescriptors.AclRecord!
+KeelMatrix.SecurityDescriptors.SecurityDescriptorRecord.Group.get -> KeelMatrix.SecurityDescriptors.SidRecord?
+KeelMatrix.SecurityDescriptors.SecurityDescriptorRecord.Owner.get -> KeelMatrix.SecurityDescriptors.SidRecord?
+KeelMatrix.SecurityDescriptors.SecurityDescriptorRecord.RawControl.get -> ushort
+KeelMatrix.SecurityDescriptors.SecurityDescriptorRecord.ResourceManagerControl.get -> byte?
+KeelMatrix.SecurityDescriptors.SecurityDescriptorRecord.Revision.get -> byte
+KeelMatrix.SecurityDescriptors.SecurityDescriptorRecord.Sacl.get -> KeelMatrix.SecurityDescriptors.AclRecord!
+KeelMatrix.SecurityDescriptors.SecurityDescriptorRecord.Sbz1.get -> byte
+KeelMatrix.SecurityDescriptors.SidRecord
+KeelMatrix.SecurityDescriptors.SidRecord.IdentifierAuthority.get -> ulong
+KeelMatrix.SecurityDescriptors.SidRecord.Revision.get -> byte
+KeelMatrix.SecurityDescriptors.SidRecord.SubAuthorities.get -> System.Collections.Generic.IReadOnlyList<uint>!
+override KeelMatrix.SecurityDescriptors.SidRecord.ToString() -> string!
+static KeelMatrix.SecurityDescriptors.SecurityDescriptorReader.Read(byte[]! input, KeelMatrix.SecurityDescriptors.SecurityDescriptorReadOptions? options = null) -> KeelMatrix.SecurityDescriptors.SecurityDescriptorReadResult!
+static KeelMatrix.SecurityDescriptors.SecurityDescriptorReader.Read(byte[]! input, int offset, int count, KeelMatrix.SecurityDescriptors.SecurityDescriptorReadOptions? options = null) -> KeelMatrix.SecurityDescriptors.SecurityDescriptorReadResult!
