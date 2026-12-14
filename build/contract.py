@@ -20,10 +20,16 @@ README_MARKERS = (
     r"(?i)Status[-: ]+Unreleased",
     r"(?im)^##\s+Installation\s*\(Coming Soon\)",
 )
-IDE_PROBES = (
+IGNORE_PROBES = (
     ".vs/cache.db", ".vscode/settings.json", ".idea/index.xml", "src/samples/demo.csproj.user",
     "sample.suo", "src/samples/demo.userprefs", "tests/TestResults/attempt.trx", "runner.log",
     "src/samples/Properties/launchSettings.json",
+    "artifacts/pre-brand/package.nupkg", "src/bin/product.dll", "src/obj/project.assets.json",
+    "Example.nupkg", "packages/Example.nupkg", "Example.snupkg", "local-feed/Example.snupkg",
+    "coverage/index.html", "tests/coverage/index.html", ".coverage.unit", "tests/results.coverage",
+    "coverage.xml", "tests/results.coveragexml",
+    "coverage.cobertura.xml", "tests/coverage.opencover.xml", "tests/coverage.json", "tests/lcov.info",
+    ".env", ".env.local", ".env.production", "samples/.env.test.local", "samples/keelmatrix.telemetry.json",
 )
 
 
@@ -73,9 +79,11 @@ def unique_keys(pairs):
 
 
 def verify_ignores(checkout):
-    for path in IDE_PROBES:
-        result = subprocess.run(["git", "check-ignore", "--no-index", "--quiet", path], cwd=checkout, check=False)
-        require(result.returncode == 0, f"git check-ignore failed for {path} with exit code {result.returncode}")
+    result = subprocess.run(["git", "check-ignore", "--no-index", "--", *IGNORE_PROBES], cwd=checkout,
+                            text=True, stdout=subprocess.PIPE, check=False)
+    require(result.returncode in (0, 1), f"git check-ignore exited with code {result.returncode}")
+    visible = set(IGNORE_PROBES) - set(result.stdout.splitlines())
+    require(not visible, f"Local files visible to Git: {', '.join(sorted(visible))}")
 
 
 def verify_readme(text, version, *, unreleased):
@@ -87,18 +95,40 @@ def verify_readme(text, version, *, unreleased):
     require(commands == [version], "README install command disagrees with the package version")
 
 
-def verify_release(tag, version, changelog):
-    require(tag == f"v{version}", "Tag and package version disagree")
-    match = re.fullmatch(
-        rf"# Changelog\n\s*## \[{re.escape(version)}\] - (\d{{4}}-\d{{2}}-\d{{2}})\n\s*"
-        r"### Added\n\s*((?:- [^\n]+\n?)+)\s*", changelog,
-    )
-    require(match, "First release needs one dated version heading and one Added section")
+def verify_release(version, changelog, *, tag=None):
+    if tag is not None:
+        require(tag == f"v{version}", "Tag and package version disagree")
+
+    sections = re.split(r"(?m)^ {0,3}##[ \t]+", changelog.strip())
+    require(len(sections) == 3, "Expected an Unreleased section followed by one first-version section")
+    preamble, unreleased, target = sections
+    title, _, purpose = preamble.strip().partition("\n\n")
+    require(title == "# Changelog" and purpose and not re.search(r"(?m)^ {0,3}#", purpose),
+            "Expected a Changelog title and purpose paragraph")
+    require(unreleased.split("\n", 1)[0].rstrip() == "[Unreleased]",
+            "Expected an Unreleased heading ahead of the first version")
+    require(not re.search(r"(?m)^ {0,3}#{3,6}[ \t]+\[\d", unreleased),
+            "Release version headings must be separate from Unreleased")
+
+    heading, _, body = target.partition("\n")
+    match = re.fullmatch(rf"\[{re.escape(version)}\] - (Planned|\d{{4}}-\d{{2}}-\d{{2}})", heading)
+    require(match, "Expected the first package version with its planned label or release date")
+    category, _, changes = body.strip().partition("\n")
+    lines = [line for line in changes.splitlines() if line.strip()]
+    require(category == "### Added" and lines and re.match(r"- \S", lines[0])
+            and all(re.fullmatch(r"- \S.*| {2,}[^#\s].*", line) for line in lines),
+            "First release needs one Added section with change bullets")
+    if match[1] == "Planned":
+        require(tag is None, "A planned changelog entry cannot be tagged")
+        return True
+
     release_date = date.fromisoformat(match[1])
     require(release_date <= date.today(), "Changelog date is in the future")
     transition_words = (r"now|no longer|previously|formerly|used to|fixed|fixes|corrected|resolved|addressed|"
                         r"this removes|this fixes|changed from|planned|not yet published|unreleased|tbd")
-    require(not re.search(rf"\b({transition_words})\b", match[2], re.I), "Changelog contains pre-release transition wording")
+    require(not re.search(rf"\b({transition_words})\b", " ".join(changes.split()), re.I),
+            "Changelog contains pre-release transition wording")
+    return False
 
 
 def evaluated_projects():
@@ -221,13 +251,11 @@ def main():
     root_readme = Path("README.md").read_text(encoding="utf-8")
     pack_readme = Path(PROJECT).with_name("README.md").read_text(encoding="utf-8")
     changelog = Path("CHANGELOG.md").read_text(encoding="utf-8")
-    release_heading = re.search(rf"(?m)^## \[{re.escape(version)}\] - \d{{4}}-\d{{2}}-\d{{2}}$", changelog)
-    verify_readme(root_readme, version, unreleased=not bool(release_heading))
+    planned = verify_release(version, changelog, tag=args.tag)
+    verify_readme(root_readme, version, unreleased=planned)
     verify_readme(pack_readme, version, unreleased=False)
     require(all(props["Description"] in readme.splitlines() for readme in (root_readme, pack_readme)),
             "README opening and package description disagree")
-    if args.tag:
-        verify_release(args.tag, version, changelog)
     if args.packages:
         commit = output("git", "rev-parse", "HEAD")
         archives = {f"{PACKAGE}.{version}.{ext}": ext == "snupkg" for ext in ("nupkg", "snupkg")}

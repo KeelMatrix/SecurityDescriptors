@@ -123,20 +123,22 @@ internal sealed class DescriptorDecoder(byte[] input, int origin, int length, in
         if (!Fits(offset, size, aclEnd))
             return Fail<AceRecord>(TruncatedAce, offset, index);
 
+        bool decodedObjectAce = type is 0x05 or 0x06 or 0x07;
+        bool callbackObjectAce = type is 0x0B or 0x0C or 0x0F;
+        if (aclRevision != 4 && (decodedObjectAce || callbackObjectAce))
+            return Fail<AceRecord>(InvalidObjectAce, offset, index);
+
         int bodyStart = offset + AceHeaderSize;
         int end = offset + size;
-        bool objectAce = type is 5 or 6 or 7;
-        if (!objectAce && type is not (0 or 1 or 2))
+        if (!decodedObjectAce && type is not (0 or 1 or 2))
             return new AceRecord(type, flags, CopyBytes(bodyStart, end));
 
         int sidStart = bodyStart + sizeof(uint);
         uint? objectFlags = null;
         Guid? objectType = null;
         Guid? inheritedObjectType = null;
-        if (objectAce)
+        if (decodedObjectAce)
         {
-            if (aclRevision != 4)
-                return Fail<AceRecord>(InvalidObjectAce, offset, index);
             if (!Fits(bodyStart, sizeof(uint), end))
                 return Fail<AceRecord>(InvalidObjectAce, bodyStart, index);
             if (!Fits(sidStart, sizeof(uint), end))

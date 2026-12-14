@@ -1,5 +1,6 @@
 """Negative controls for project and release-state checks."""
 from copy import deepcopy
+from datetime import date, timedelta
 from pathlib import Path
 import subprocess
 import tempfile
@@ -31,29 +32,49 @@ class ContractTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 verify_manifest(changed, target)
 
-    def test_ide_ignore_is_required(self):
+    def test_local_output_and_environment_ignores_are_required(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             subprocess.run(["git", "init", "--quiet", str(root)], check=True)
             ignore = Path(".gitignore").read_text(encoding="utf-8")
             (root / ".gitignore").write_text(ignore, encoding="utf-8")
             verify_ignores(root)
-            (root / ".gitignore").write_text(ignore.replace("**/Properties/launchSettings.json", ""), encoding="utf-8")
-            with self.assertRaises(ValueError):
-                verify_ignores(root)
+            for rule in ("**/Properties/launchSettings.json", "coverage/", "*.nupkg", "*.snupkg", ".env.*"):
+                with self.subTest(rule=rule):
+                    (root / ".gitignore").write_text(ignore.replace(f"{rule}\n", ""), encoding="utf-8")
+                    with self.assertRaises(ValueError):
+                        verify_ignores(root)
 
     def test_release_state(self):
-        final = "# Changelog\n\n## [0.1.0] - 2026-11-30\n\n### Added\n\n- Decode owner SIDs.\n"
-        verify_release("v0.1.0", "0.1.0", final)
+        preamble = "# Changelog\n\nThis file records user-visible package changes.\n\n## [Unreleased]\n\n"
+        heading = "## [0.1.0] - 2026-11-30"
+        entry = f"{heading}\n\n### Added\n\n- Decode owner SIDs.\n- Preserve raw fields\n  for inspection.\n"
+        final = preamble + entry
+        self.assertFalse(verify_release("0.1.0", final, tag="v0.1.0"))
+        self.assertFalse(verify_release("0.1.0", final))
+        self.assertFalse(verify_release("0.1.0", preamble + "### Changed\n\n- Future feature.\n\n" + entry,
+                                        tag="v0.1.0"))
+        planned = final.replace("2026-11-30", "Planned")
+        self.assertTrue(verify_release("0.1.0", planned))
+        future = (date.today() + timedelta(days=1)).isoformat()
         for bad in (
-            final.replace("2026-11-30", "Planned"), final.replace("2026-11-30", "2026-11-31"),
-            final.replace("0.1.0", "0.1.1"), final.replace("Added", "Fixed"),
-            final.replace("Decode", "Now decode"), final.replace("Decode", "Corrected decoding of"),
+            planned, entry, preamble, final.replace("2026-11-30", "2026-11-31"),
+            final.replace("2026-11-30", future), final.replace("0.1.0", "0.1.1"),
+            final.replace("## [Unreleased]", ""), final.replace("This file records user-visible package changes.", ""),
+            final + "\n" + entry, final.replace(heading, "#" + heading),
+            final.replace("Added", "Fixed"), final + "\n### Changed\n\n- Revise the supported types.\n",
+            final.replace("- Decode", "Decode"), final.replace("### Added", "### Added\n\n### Added"),
         ):
             with self.subTest(changelog=bad), self.assertRaises(ValueError):
-                verify_release("v0.1.0", "0.1.0", bad)
-        with self.assertRaises(ValueError):
-            verify_release("v0.1.1", "0.1.0", final)
+                verify_release("0.1.0", bad, tag="v0.1.0")
+        for wording in ("now", "no longer", "previously", "formerly", "used to", "fixed", "fixes", "corrected",
+                        "resolved", "addressed", "this removes", "this fixes", "changed from",
+                        "planned", "not yet published", "unreleased", "TBD", "no\n  longer"):
+            with self.subTest(wording=wording), self.assertRaisesRegex(ValueError, "pre-release transition"):
+                verify_release("0.1.0", final.replace("Decode", f"Decode {wording}"), tag="v0.1.0")
+        for tag in ("", "0.1.0", "v0.1.1", "v0.1.0-rc"):
+            with self.subTest(tag=tag), self.assertRaises(ValueError):
+                verify_release("0.1.0", final, tag=tag)
 
     def test_each_readme_marker_blocks_a_release(self):
         good = f"## Install\n\ndotnet add package {PACKAGE} --version 0.1.0\n"

@@ -180,11 +180,9 @@ public sealed class BoundsTests
     [InlineData(5)]
     [InlineData(6)]
     [InlineData(7)]
-    public void RequiresObjectRevisionAndBoundsEveryObjectField(byte type)
+    public void BoundsEveryDecodedObjectField(byte type)
     {
-        byte[] Body(byte[] entry, byte revision = 4) => Descriptor(0x8010, 0, (12, Acl(revision, [entry])));
-        ExpectError(Body(TypedAce(type, 0), 2), InvalidObjectAce, 28, 0);
-        ExpectError(Body(TypedAce(type, 4), 2), InvalidObjectAce, 28, 0);
+        byte[] Body(byte[] entry) => Descriptor(0x8010, 0, (12, Acl(4, [entry])));
         foreach (int bodySize in Enumerable.Range(0, 8))
         {
             byte[] body = TypedAce(type, 3).Skip(4).Take(bodySize).ToArray();
@@ -197,6 +195,119 @@ public sealed class BoundsTests
             if (flags == 3)
                 ExpectError(Body(Ace(type, 0, body[..39])), InvalidObjectAce, 56, 0);
         }
+    }
+
+    [Theory]
+    [InlineData(0x00, false, false)]
+    [InlineData(0x05, true, false)]
+    [InlineData(0x06, true, false)]
+    [InlineData(0x07, true, false)]
+    [InlineData(0x08, false, true)] // Reserved system-alarm object type
+    [InlineData(0x09, false, true)]
+    [InlineData(0x0A, false, true)]
+    [InlineData(0x0B, true, true)]
+    [InlineData(0x0C, true, true)]
+    [InlineData(0x0D, false, true)]
+    [InlineData(0x0F, true, true)]
+    [InlineData(0x10, false, true)] // Reserved system-alarm callback object type
+    [InlineData(0x11, false, true)] // Mandatory label
+    [InlineData(0xFE, false, true)] // Unassigned type
+    public void ChecksObjectRevisionBeforeDecodingOrPreservingTheBody(byte type, bool requiresRevision4, bool opaque)
+    {
+        byte[] entry = opaque ? Ace(type, 0x41, [0xA5, 0x5A, 0x00, 0xFF]) : TypedAce(type, 3);
+        AssertRevisionAcrossAcls(entry, requiresRevision4, opaque);
+    }
+
+    [Theory]
+    [InlineData(0x05)]
+    [InlineData(0x06)]
+    [InlineData(0x07)]
+    public void UnknownObjectFlagsPreserveTheBodyButStillRequireRevision4(byte type)
+    {
+        AssertRevisionAcrossAcls(TypedAce(type, 0x80000001u), requiresRevision4: true, opaque: true);
+    }
+
+    private static void AssertRevisionAcrossAcls(byte[] entry, bool requiresRevision4, bool opaque)
+    {
+        byte[] precedingEntry = TypedAce(0);
+        int entryOffset = 28 + precedingEntry.Length;
+        foreach (bool systemAcl in new[] { true, false })
+        {
+            foreach (byte revision in new byte[] { 2, 4 })
+            {
+                var acl = Acl(revision, [precedingEntry, entry]);
+                var result = ReadAclFromSlice(systemAcl, acl);
+                if (requiresRevision4 && revision == 2)
+                {
+                    AssertReadError(result, InvalidObjectAce, entryOffset, 1);
+                    continue;
+                }
+
+                Assert.True(result.IsSuccess);
+                Assert.Null(result.Error);
+                var parsedAcl = systemAcl ? result.Value.Sacl : result.Value.Dacl;
+                Assert.Equal(revision, parsedAcl.Revision);
+                Assert.Equal(2, parsedAcl.Entries.Count);
+                var parsed = parsedAcl.Entries[1];
+                Assert.Equal(entry[0], parsed.Type);
+                Assert.Equal(entry[1], parsed.Flags);
+                Assert.Equal(entry.Length, parsed.Size);
+                Assert.Equal(entry[4..], parsed.CopyBody());
+                Assert.Equal(opaque, parsed.IsOpaque);
+                if (opaque)
+                {
+                    Assert.Null(parsed.AccessMask);
+                    Assert.Null(parsed.Trustee);
+                    Assert.Null(parsed.ObjectFlags);
+                    Assert.Null(parsed.ObjectType);
+                    Assert.Null(parsed.InheritedObjectType);
+                }
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData(0x05)]
+    [InlineData(0x06)]
+    [InlineData(0x07)]
+    [InlineData(0x0B)]
+    [InlineData(0x0C)]
+    [InlineData(0x0F)]
+    public void ChecksCommonAceFramingBeforeObjectRevision(byte type)
+    {
+        byte[] precedingEntry = TypedAce(0);
+        int entryOffset = 28 + precedingEntry.Length;
+        foreach (bool systemAcl in new[] { true, false })
+        {
+            byte[] entry = Ace(type, 0, []);
+            byte[] incompleteHeader = Acl(2, [precedingEntry, entry[..3]]);
+            AssertReadError(ReadAclFromSlice(systemAcl, incompleteHeader), TruncatedAce, entryOffset, 1);
+
+            Write16(entry, 2, 3);
+            AssertReadError(ReadAclFromSlice(systemAcl, Acl(2, [precedingEntry, entry])), InvalidAceSize, entryOffset + 2, 1);
+
+            Write16(entry, 2, 5);
+            AssertReadError(ReadAclFromSlice(systemAcl, Acl(2, [precedingEntry, entry])), TruncatedAce, entryOffset, 1);
+
+            Write16(entry, 2, 4);
+            AssertReadError(ReadAclFromSlice(systemAcl, Acl(2, [precedingEntry, entry])), InvalidObjectAce, entryOffset, 1);
+        }
+    }
+
+    private static SecurityDescriptorReadResult ReadAclFromSlice(bool systemAcl, byte[] acl)
+    {
+        byte[] descriptor = systemAcl ? Descriptor(0x8010, 0, (12, acl)) : Descriptor(0x8004, 0, (16, acl));
+        byte[] padded = [0xFF, 0xFF, 0xFF, .. descriptor, 0xFF];
+        return SecurityDescriptorReader.Read(padded, 3, descriptor.Length);
+    }
+
+    private static void AssertReadError(SecurityDescriptorReadResult result, SecurityDescriptorReadErrorCode code,
+        int offset, int aceIndex)
+    {
+        Assert.False(result.IsSuccess);
+        var error = Assert.IsType<SecurityDescriptorReadError>(result.Error);
+        Assert.Equal((code, offset, (int?)aceIndex), (error.Code, error.ByteOffset, error.AceIndex));
+        Assert.Throws<InvalidOperationException>(() => result.Value);
     }
 
     [Fact]

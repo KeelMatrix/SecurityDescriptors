@@ -33,18 +33,27 @@ public sealed class NativeAndTelemetryTests
         Assert.Equal(0, creates);
         Assert.Equal(0, activations);
         Assert.Equal(0, heartbeats);
+        byte[] padded = [0, 0, .. valid];
+        Parallel.For(0, 127, _ =>
+            Assert.True(SecurityDescriptorReader.Decode(padded, 2, valid.Length, null, usage).IsSuccess));
         Assert.True(Decode(valid).IsSuccess);
-        Parallel.For(0, 127, _ => Assert.True(Decode(valid).IsSuccess));
         Assert.False(Decode([]).IsSuccess);
         Assert.Equal(1, creates);
         Assert.Equal(128, activations);
         Assert.Equal(128, heartbeats);
 
         var off = SecurityDescriptorReader.Decode(valid, 0, valid.Length, null, new UsageReporter(() => (() => { }, () => { })));
-        var processOptedOut = SecurityDescriptorReader.Read(valid);
-        Assert.Equal(off.Value.RawControl, processOptedOut.Value.RawControl);
-        Assert.Equal(off.Value.Owner!.ToString(), processOptedOut.Value.Owner!.ToString());
-        Assert.Equal(off.Value.Dacl.Entries[0].CopyBody(), processOptedOut.Value.Dacl.Entries[0].CopyBody());
+        Assert.Throws<ArgumentNullException>(() => SecurityDescriptorReader.Read(null!));
+        Assert.Throws<ArgumentOutOfRangeException>(() => SecurityDescriptorReader.Read(padded, -1, valid.Length));
+        Assert.False(SecurityDescriptorReader.Read([]).IsSuccess);
+        Assert.False(SecurityDescriptorReader.Read(padded, 2, valid.Length - 1).IsSuccess);
+        foreach (var processOptedOut in new[] { SecurityDescriptorReader.Read(valid),
+                     SecurityDescriptorReader.Read(padded, 2, valid.Length) })
+        {
+            Assert.Equal(off.Value.RawControl, processOptedOut.Value.RawControl);
+            Assert.Equal(off.Value.Owner!.ToString(), processOptedOut.Value.Owner!.ToString());
+            Assert.Equal(off.Value.Dacl.Entries[0].CopyBody(), processOptedOut.Value.Dacl.Entries[0].CopyBody());
+        }
     }
 
     [Fact]

@@ -28,6 +28,7 @@ public sealed class AceRecord
     public ushort Size => (ushort)(DescriptorDecoder.AceHeaderSize + body.Length);
 
     /// <summary>Gets whether the entry is preserved as opaque bytes.</summary>
+    /// <remarks>Recognized object-specific entries require ACL revision 4 even when their bodies are opaque.</remarks>
     public bool IsOpaque => Trustee is null;
 
     /// <summary>Gets the raw access mask when the entry's layout is decoded.</summary>

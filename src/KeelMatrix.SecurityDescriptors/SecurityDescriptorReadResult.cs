@@ -70,6 +70,6 @@ public enum SecurityDescriptorReadErrorCode
     UnsupportedSidRevision = 13,
     /// <summary>The SID declares more than 15 subauthorities.</summary>
     SidLimitExceeded = 14,
-    /// <summary>An object entry requires ACL revision 4 or is missing an object field.</summary>
+    /// <summary>A recognized object-specific entry appears in a revision-2 ACL, or a decoded object field is incomplete.</summary>
     InvalidObjectAce = 15,
 }

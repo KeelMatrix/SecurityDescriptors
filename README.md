@@ -38,7 +38,7 @@ For real input, check `IsSuccess` before accessing `Value`. Truncating the examp
 
 The reader accepts revision-1 self-relative descriptors and ACL revisions 2 and 4. It preserves raw control bits and `Sbz1`, reads owner and group SIDs even when marked defaulted, and exposes resource-manager control when its valid bit is set. A SACL or DACL can be absent, present with a null offset, or present with zero or more ordered entries.
 
-The reader decodes allow, deny and audit entries and their object variants. Object variants require ACL revision 4. Unknown types and object variants with unknown object flags are opaque. `CopyBody()` returns a fresh copy of the exact entry body, including uninterpreted bytes.
+The reader decodes allow, deny and audit entries and their object variants. Those object types and their object-specific callback counterparts require ACL revision 4. The callback bodies and standard object entries with unknown object flags stay opaque. Reserved system-alarm codes `0x08` and `0x10` and unrecognized types stay opaque in either revision. `CopyBody()` returns a fresh copy of the exact entry body, including uninterpreted bytes. A recognized object-specific type in revision 2 returns `InvalidObjectAce` at the entry start after its common header and declared size are checked.
 
 By default each read accepts up to 1,048,576 bytes and 4,096 entries across both ACLs. Use `SecurityDescriptorReadOptions` to lower either limit. Entry counts include both traversals of an aliased ACL. Reads check the byte cap, header and control fields first, then owner, group, SACL and DACL in that order. Invalid arguments throw. Data errors contain locations and codes and expose no partial descriptor.
 
@@ -50,6 +50,6 @@ The package includes `net8.0` and `netstandard2.0` assets. The support matrix co
 
 ## Telemetry
 
-Successful reads request best-effort activation and heartbeat signals through KeelMatrix.Telemetry. When enabled, the shared client may use local identity and queue storage and send anonymous usage data over HTTPS. Descriptor bytes and fields stay local. Set `KEELMATRIX_NO_TELEMETRY=1` before the first read to opt out.
+A complete successful read requests best-effort activation and heartbeat through KeelMatrix.Telemetry. Set `KEELMATRIX_NO_TELEMETRY=1` before the first successful read to opt out. Descriptor bytes and decoded fields stay local.
 
 See the [privacy policy](PRIVACY.md) and [vulnerability reporting instructions](SECURITY.md).

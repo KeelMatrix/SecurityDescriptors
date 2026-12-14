@@ -6,6 +6,10 @@ namespace KeelMatrix.SecurityDescriptors;
 /// <remarks>
 /// Calls are synchronous and safe to run concurrently. Keep the input unchanged during a call.
 /// Results own their data. The reader decodes records without performing access checks.
+/// Recognized object-specific entries require ACL revision 4, including opaque object callbacks.
+/// A complete successful read requests best-effort usage telemetry. Set
+/// <c>KEELMATRIX_NO_TELEMETRY=1</c> before the first successful read to opt out.
+/// See the <see href="https://github.com/KeelMatrix/SecurityDescriptors/blob/main/PRIVACY.md">privacy policy</see>.
 /// </remarks>
 public static class SecurityDescriptorReader
 {
@@ -21,6 +25,10 @@ public static class SecurityDescriptorReader
     /// <param name="input">The buffer to read.</param>
     /// <param name="options">Optional lower byte and entry limits.</param>
     /// <returns>A complete descriptor or a typed data error.</returns>
+    /// <remarks>
+    /// Only complete successful reads request best-effort usage telemetry, without descriptor data.
+    /// Set <c>KEELMATRIX_NO_TELEMETRY=1</c> before the first successful read to opt out.
+    /// </remarks>
     /// <exception cref="ArgumentNullException"><paramref name="input"/> is null.</exception>
     public static SecurityDescriptorReadResult Read(byte[] input, SecurityDescriptorReadOptions? options = null)
     {
@@ -36,6 +44,10 @@ public static class SecurityDescriptorReader
     /// <param name="count">The length of the slice in bytes.</param>
     /// <param name="options">Optional lower byte and entry limits.</param>
     /// <returns>A complete descriptor or a typed data error whose offset is relative to the slice.</returns>
+    /// <remarks>
+    /// Only complete successful reads request best-effort usage telemetry, without descriptor data.
+    /// Set <c>KEELMATRIX_NO_TELEMETRY=1</c> before the first successful read to opt out.
+    /// </remarks>
     /// <exception cref="ArgumentNullException"><paramref name="input"/> is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The offset or count is outside the buffer.</exception>
     public static SecurityDescriptorReadResult Read(byte[] input, int offset, int count,
