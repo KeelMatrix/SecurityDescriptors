@@ -90,14 +90,14 @@
       "keelmatrix.securitydescriptors": {
         "type": "Project",
         "dependencies": {
-          "KeelMatrix.Telemetry": "[0.1.1, 0.1.1]"
+          "KeelMatrix.Telemetry": "[0.1.2, 0.1.2]"
         }
       },
       "KeelMatrix.Telemetry": {
         "type": "CentralTransitive",
-        "requested": "[0.1.1, 0.1.1]",
-        "resolved": "0.1.1",
-        "contentHash": "Wn9Z9Y8TGY58DaNsCXMQeznjK1TrO8A0PbfDthS61RlN8xV6y4/apDE2EQwwF/DFbvey/KjI1J2xVYOFdcDN2Q=="
+        "requested": "[0.1.2, 0.1.2]",
+        "resolved": "0.1.2",
+        "contentHash": "r7V9jrfsoK8fjah4G6TCdcpMfuEVtGmDKB4VMfzvgLpqhftMJ8Akyq3TkjKdAxrBTfNeoYIfb0gtkTPQLS3plA=="
       }
     },
     "net11.0": {
@@ -189,14 +189,14 @@
       "keelmatrix.securitydescriptors": {
         "type": "Project",
         "dependencies": {
-          "KeelMatrix.Telemetry": "[0.1.1, 0.1.1]"
+          "KeelMatrix.Telemetry": "[0.1.2, 0.1.2]"
         }
       },
       "KeelMatrix.Telemetry": {
         "type": "CentralTransitive",
-        "requested": "[0.1.1, 0.1.1]",
-        "resolved": "0.1.1",
-        "contentHash": "Wn9Z9Y8TGY58DaNsCXMQeznjK1TrO8A0PbfDthS61RlN8xV6y4/apDE2EQwwF/DFbvey/KjI1J2xVYOFdcDN2Q=="
+        "requested": "[0.1.2, 0.1.2]",
+        "resolved": "0.1.2",
+        "contentHash": "r7V9jrfsoK8fjah4G6TCdcpMfuEVtGmDKB4VMfzvgLpqhftMJ8Akyq3TkjKdAxrBTfNeoYIfb0gtkTPQLS3plA=="
       }
     }
   }
