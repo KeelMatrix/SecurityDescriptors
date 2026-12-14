@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <IsTestProject>true</IsTestProject>
+    <TestAsset Condition="'$(TestAsset)' == ''">net8.0</TestAsset>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" PrivateAssets="all" />
+    <Using Include="Xunit" />
+    <ProjectReference Include="../../src/KeelMatrix.SecurityDescriptors/KeelMatrix.SecurityDescriptors.csproj" SetTargetFramework="TargetFramework=$(TestAsset)" />
+  </ItemGroup>
+</Project>

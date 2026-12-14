@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/KeelMatrix.SecurityDescriptors/KeelMatrix.SecurityDescriptors.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/KeelMatrix.SecurityDescriptors.Tests/KeelMatrix.SecurityDescriptors.Tests.csproj" />
+  </Folder>
+</Solution>

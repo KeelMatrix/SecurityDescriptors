@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net8.0;netstandard2.0</TargetFrameworks>
+    <IsPackable>true</IsPackable>
+    <PackageId>KeelMatrix.SecurityDescriptors</PackageId>
+    <Version>0.1.0</Version>
+    <AssemblyVersion>0.1.0.0</AssemblyVersion>
+    <FileVersion>0.1.0.0</FileVersion>
+    <Authors>KeelMatrix</Authors>
+    <Description>Decode self-relative Windows security descriptors into owner, group and ordered access-control records on .NET without Windows APIs.</Description>
+    <PackageProjectUrl>https://github.com/KeelMatrix/SecurityDescriptors</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/KeelMatrix/SecurityDescriptors</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon Condition="'$(PreBrand)' != 'true'">icon.png</PackageIcon>
+    <PackageTags>keelmatrix-public-product;keelmatrix-primary;dotnet;security-descriptor;active-directory;binary-parser;cross-platform</PackageTags>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <EnablePackageValidation>true</EnablePackageValidation>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="KeelMatrix.Telemetry" />
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all" />
+    <InternalsVisibleTo Include="KeelMatrix.SecurityDescriptors.Tests" />
+    <None Include="../../icon.png" Pack="true" PackagePath="/" Condition="'$(PreBrand)' != 'true'" />
+    <None Update="README.md" Pack="true" PackagePath="/" />
+    <None Include="../../LICENSE;../../THIRD-PARTY-NOTICES.md;../../PRIVACY.md;../../SECURITY.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+  <Target Name="VerifyPackageBrand" BeforeTargets="GenerateNuspec">
+    <Error Condition="'$(PreBrand)' == 'true' and Exists('../../icon.png')" Text="Pre-brand pack is available only before the repository icon exists." />
+  </Target>
+</Project>
